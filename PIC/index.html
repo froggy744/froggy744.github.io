@@ -61,8 +61,27 @@ h2.big { font-size: 40px; letter-spacing: -.03em; margin: 0 0 24px; line-height:
 
 .videos { background: #141821; color: #fff; padding-block: 80px; }
 .videos .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-.videos video { border-radius: 12px; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.play { position: relative; display: block; width: 100%; border: 0; padding: 0; background: #000; border-radius: 12px; overflow: hidden; cursor: pointer; }
+.play img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .4s, opacity .3s; opacity: .85; }
+.play:hover img, .play:focus-visible img { transform: scale(1.04); opacity: 1; }
+.play::after { content: ""; position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%;
+  background: #ffffffe6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='%23141821'/%3E%3C/svg%3E") center / 30px no-repeat;
+  box-shadow: 0 8px 30px #0008; transition: transform .2s; }
+.play:hover::after { transform: scale(1.1); }
 .videos p { color: #a8b1c3; font-size: 15px; margin: 10px 0 0; }
+
+/* Cinema player */
+#cinema { width: min(92vw, calc(84vh * 16 / 9)); max-width: none; max-height: none; padding: 0; border: 0; background: none; overflow: visible; }
+#cinema::backdrop { background: #05070bf2; backdrop-filter: blur(6px); }
+#cinema[open] { animation: zoom-in .35s cubic-bezier(.2,.8,.2,1); }
+#cinema[open]::backdrop { animation: fade-in .35s; }
+#cinema video { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: #000; box-shadow: 0 40px 140px #000; }
+#cinema .title { color: #c9d3e6; font-weight: 600; margin: 14px 0 0; text-align: center; }
+#cinema .close { position: absolute; top: 14px; right: 14px; z-index: 1; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #0009; color: #fff; font: 24px/1 system-ui, sans-serif; cursor: pointer; }
+#cinema .close:hover { background: #000d; }
+@keyframes zoom-in { from { opacity: 0; transform: scale(.92); } }
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #cinema[open], #cinema[open]::backdrop { animation: none; } }
 
 .get { text-align: center; padding-block: 80px 30px; }
 .get p.formats { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 26px 0; }
@@ -113,12 +132,18 @@ footer a { color: #4a5468; }
   <div class="wrap">
     <h2 class="big">See it move.</h2>
     <div class="grid">
-      <div><video src="assets/video/walkthrough.mp4" poster="assets/video/walkthrough.jpg" controls playsinline preload="none"></video><p>30-second tour</p></div>
-      <div><video src="assets/video/immersive.mp4" poster="assets/video/immersive.jpg" controls playsinline preload="none"></video><p>Immersive mode</p></div>
-      <div><video src="assets/video/themes.mp4" poster="assets/video/themes.jpg" controls playsinline preload="none"></video><p>Themes</p></div>
+      <div><a class="play" href="assets/video/walkthrough.mp4" data-title="30-second tour"><img src="assets/video/walkthrough.jpg" alt="Play the 30-second tour" loading="lazy"></a><p>30-second tour</p></div>
+      <div><a class="play" href="assets/video/immersive.mp4" data-title="Immersive mode"><img src="assets/video/immersive.jpg" alt="Play the Immersive mode video" loading="lazy"></a><p>Immersive mode</p></div>
+      <div><a class="play" href="assets/video/themes.mp4" data-title="Themes"><img src="assets/video/themes.jpg" alt="Play the Themes video" loading="lazy"></a><p>Themes</p></div>
     </div>
   </div>
 </section>
+
+<dialog id="cinema" aria-label="Video player">
+  <button class="close" aria-label="Close video">✕</button>
+  <video controls playsinline></video>
+  <p class="title"></p>
+</dialog>
 
 <section class="get wrap" id="download">
   <h2 class="big">Get PIC.</h2>
@@ -203,6 +228,22 @@ TABS.forEach((t, i) => {
   tabs.append(b);
 });
 showTab(0);
+
+// Cinema player: a click on a video opens it large on a dark backdrop and plays it with sound.
+// Without JavaScript the links open the MP4 directly.
+const cinema = document.getElementById("cinema"), cv = cinema.querySelector("video");
+document.querySelectorAll(".play").forEach(a => a.onclick = e => {
+  e.preventDefault();
+  cv.src = a.getAttribute("href");
+  cv.poster = a.querySelector("img").src;
+  cinema.querySelector(".title").textContent = a.dataset.title;
+  cinema.showModal();
+  cv.play().catch(() => {});
+});
+cinema.querySelector(".close").onclick = () => cinema.close();
+cinema.onclick = e => { if (e.target === cinema) cinema.close(); };   // click on the backdrop
+cv.onended = () => cinema.close();
+cinema.onclose = () => { cv.pause(); cv.removeAttribute("src"); cv.load(); };
 </script>
 </body>
 </html>
