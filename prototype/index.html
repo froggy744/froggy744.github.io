@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE, throwaway. Question: "What should the PIC website look like?"
+  Three structurally different home pages on one page, switchable with ?variant=A|B|C,
+  the arrows in the floating bar, or the ← → keys.
+    A  Cinema      — dark, the promo-video style, full-bleed video hero, scenes as you scroll
+    B  Playground  — light product page, interactive theme switcher + feature tabs
+    C  Download    — plain, fast one-column page: pick your distro, copy the command, FAQ
+  Run: cd /home/peet/pic-site && python3 -m http.server 8080 → http://localhost:8080/prototype/
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIC — Rediscover your photography (prototype)</title>
+<link rel="icon" href="../assets/img/pic-icon.png">
+<style>
+@font-face { font-family: "PIC Display"; src: url(../assets/InterDisplay-BlackItalic.ttf); font-display: swap; }
+@font-face { font-family: "PIC Text"; src: url(../assets/Inter-ExtraBold.ttf); font-display: swap; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+img, video { max-width: 100%; display: block; }
+a { color: inherit; }
+.variant { display: none; }
+.variant.on { display: block; }
+
+/* ───────────── shared download buttons ───────────── */
+.dl { display: inline-flex; align-items: center; gap: .5em; padding: .8em 1.3em; border-radius: 999px;
+  font: 700 16px/1 system-ui, sans-serif; text-decoration: none; transition: transform .15s; }
+.dl:hover { transform: translateY(-2px); }
+
+/* ═════════════ A: CINEMA ═════════════ */
+#A { --bg:#0b0d12; --bg2:#151a24; --blue:#2f6bff; --sky:#7fb2ff; background: radial-gradient(ellipse at 50% 0%, var(--bg2), var(--bg) 70%) fixed; color:#fff; }
+#A .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 5vw; background: linear-gradient(#0b0d12cc, transparent); }
+#A .nav img { height: 32px; }
+#A .nav a.dl { background: var(--blue); color: #fff; padding: .6em 1.1em; font-size: 14px; }
+#A .hero { position: relative; height: 100vh; min-height: 620px; overflow: hidden; display: grid; place-items: center; text-align: center; }
+#A .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .38; filter: saturate(1.1); }
+#A .hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, var(--bg) 85%); }
+#A .hero .in { position: relative; z-index: 2; padding: 0 5vw; }
+#A .kicker { font: 14px "PIC Text", sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--sky); display: inline-flex; align-items: center; gap: 12px; }
+#A .kicker::before { content: ""; width: 28px; height: 3px; background: var(--blue); border-radius: 2px; }
+#A h1, #A h2 { font-family: "PIC Display", sans-serif; font-weight: 900; font-style: italic; line-height: 1; margin: .2em 0; letter-spacing: -.02em; }
+#A h1 { font-size: clamp(48px, 9vw, 132px); }
+#A h2 { font-size: clamp(36px, 5.5vw, 76px); }
+#A .hl { color: var(--sky); text-decoration: underline var(--blue) 6px; text-underline-offset: 10px; }
+#A .sub { font-size: 20px; color: #c9d3e6; max-width: 640px; margin: 18px auto 34px; }
+#A .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+#A .cta .dl:first-child { background: var(--blue); color: #fff; box-shadow: 0 10px 40px #2f6bff66; }
+#A .cta .dl.ghost { border: 1.5px solid #7fb2ff88; color: var(--sky); }
+#A .chips { margin-top: 22px; font: 13px "PIC Text", sans-serif; letter-spacing: .14em; color: #8a96ad; }
+#A .drift { position: absolute; bottom: 4vh; left: 0; white-space: nowrap; font: 900 italic 18vw/1 "PIC Display"; color: transparent;
+  -webkit-text-stroke: 1px #ffffff14; animation: drift 60s linear infinite; z-index: 1; pointer-events: none; }
+@keyframes drift { to { transform: translateX(-50%); } }
+#A .scene { display: grid; grid-template-columns: 1fr 1.5fr; gap: 6vw; align-items: center; padding: 14vh 6vw; }
+#A .scene.flip { grid-template-columns: 1.5fr 1fr; }
+#A .scene.flip .txt { order: 2; }
+#A .scene p { color: #b8c3d8; font-size: 18px; max-width: 460px; }
+#A .win { border-radius: 22px; overflow: hidden; box-shadow: 0 40px 120px #000c, 0 0 0 1px #ffffff14;
+  transform: perspective(1400px) rotateY(-6deg) rotateX(2deg); transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+#A .scene.flip .win { transform: perspective(1400px) rotateY(6deg) rotateX(2deg); }
+#A .win:hover { transform: perspective(1400px) rotateY(0) scale(1.02); }
+#A .chip { display: inline-block; margin-top: 8px; padding: 6px 14px; border: 1.5px solid #7fb2ff66; border-radius: 999px; font: 13px "PIC Text"; color: var(--sky); }
+#A .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: #ffffff12; border-block: 1px solid #ffffff12; }
+#A .strip div { background: var(--bg); padding: 34px 26px; }
+#A .strip b { font: 22px "PIC Display"; display: block; margin-bottom: 6px; }
+#A .strip span { color: #93a0b8; font-size: 15px; }
+#A .outro { text-align: center; padding: 18vh 6vw; background: linear-gradient(160deg, var(--blue) 0 49.9%, transparent 50%) no-repeat 0 0 / 100% 14px; }
+#A .outro img { height: 90px; margin: 0 auto 26px; }
+#A footer { text-align: center; padding: 30px; color: #6c778c; font-size: 14px; }
+@media (max-width: 860px) { #A .scene, #A .scene.flip { grid-template-columns: 1fr; } #A .scene.flip .txt { order: 0; } #A .strip { grid-template-columns: 1fr 1fr; } }
+
+/* ═════════════ B: PLAYGROUND ═════════════ */
+#B { background: #f6f7fb; color: #141821; }
+#B header { display: flex; align-items: center; justify-content: space-between; max-width: 1240px; margin: 0 auto; padding: 22px 28px; }
+#B header img { height: 34px; }
+#B header nav a { margin-left: 26px; text-decoration: none; color: #4a5468; font-weight: 600; font-size: 15px; }
+#B .hero { max-width: 1240px; margin: 0 auto; padding: 40px 28px 20px; display: grid; grid-template-columns: 1fr 1.6fr; gap: 50px; align-items: center; }
+#B h1 { font-size: clamp(40px, 5vw, 64px); line-height: 1.05; letter-spacing: -.035em; margin: 0 0 18px; font-weight: 800; }
+#B h1 em { font-style: normal; background: linear-gradient(90deg, #2f6bff, #9b5cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#B .lead { font-size: 19px; color: #4a5468; margin: 0 0 28px; }
+#B .dl { background: #141821; color: #fff; }
+#B .dl.alt { background: #fff; color: #141821; box-shadow: inset 0 0 0 1.5px #d5d9e3; }
+#B .meta { margin-top: 18px; font-size: 14px; color: #7a8396; }
+#B .stage { position: relative; }
+#B .frame { border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 30px 80px #1a2a5530, 0 0 0 1px #0000000f; aspect-ratio: 1920/1076; }
+#B .frame img { width: 100%; height: 100%; object-fit: cover; transition: opacity .35s; }
+#B .themebar { max-width: 1240px; margin: 26px auto 0; padding: 0 28px; }
+#B .themebar h3 { margin: 0 0 12px; font-size: 15px; color: #7a8396; font-weight: 600; }
+#B .themebar h3 b { color: #141821; }
+#B .swatches { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: thin; }
+#B .swatches button { flex: 0 0 auto; width: 108px; border: 0; padding: 0; background: none; cursor: pointer; text-align: left; font: 600 12px system-ui; color: #4a5468; }
+#B .swatches img { width: 108px; height: 61px; object-fit: cover; border-radius: 8px; outline: 2px solid transparent; outline-offset: 2px; margin-bottom: 5px; }
+#B .swatches button.cur img { outline-color: #2f6bff; }
+#B section.tabs { max-width: 1240px; margin: 80px auto; padding: 0 28px; }
+#B section.tabs h2 { font-size: 40px; letter-spacing: -.03em; margin: 0 0 24px; }
+#B .tablist { display: flex; gap: 6px; background: #e8ebf2; padding: 5px; border-radius: 12px; width: fit-content; flex-wrap: wrap; }
+#B .tablist button { border: 0; background: none; padding: 10px 18px; border-radius: 9px; font: 600 15px system-ui; color: #4a5468; cursor: pointer; }
+#B .tablist button.cur { background: #fff; color: #141821; box-shadow: 0 2px 8px #0001; }
+#B .panel { display: grid; grid-template-columns: 1fr 1.6fr; gap: 50px; align-items: center; margin-top: 30px; }
+#B .panel ul { padding-left: 1.1em; color: #4a5468; }
+#B .panel .frame { aspect-ratio: auto; }
+#B .videos { background: #141821; color: #fff; padding: 80px 28px; }
+#B .videos > div { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+#B .videos h2 { max-width: 1240px; margin: 0 auto 28px; font-size: 40px; letter-spacing: -.03em; }
+#B .videos video { border-radius: 12px; width: 100%; }
+#B .videos p { color: #a8b1c3; font-size: 15px; margin: 10px 0 0; }
+#B footer { text-align: center; padding: 50px 28px; color: #7a8396; font-size: 14px; }
+@media (max-width: 860px) { #B .hero, #B .panel, #B .videos > div { grid-template-columns: 1fr; } #B header nav { display: none; } }
+
+/* ═════════════ C: DOWNLOAD ═════════════ */
+#C { --ink:#1b1f27; --mute:#5d6676; --line:#e3e6ec; --bg:#fff; --code:#f3f5f8; --acc:#2f6bff; background: var(--bg); color: var(--ink); }
+@media (prefers-color-scheme: dark) { #C { --ink:#e9edf4; --mute:#97a1b2; --line:#283040; --bg:#10131a; --code:#181d27; --acc:#7fb2ff; } }
+#C main { max-width: 760px; margin: 0 auto; padding: 56px 24px 40px; }
+#C .logo { height: 54px; }
+#C .logo.light { display: block; } #C .logo.dark { display: none; }
+@media (prefers-color-scheme: dark) { #C .logo.light { display: none; } #C .logo.dark { display: block; } }
+#C h1 { font-size: 30px; letter-spacing: -.02em; margin: 26px 0 8px; }
+#C .tag { color: var(--mute); font-size: 18px; margin: 0 0 30px; }
+#C .facts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 34px; }
+#C .facts span { border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 14px; color: var(--mute); }
+#C h2 { font-size: 20px; margin: 46px 0 14px; padding-top: 16px; border-top: 1px solid var(--line); }
+#C .pick { display: flex; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; flex-wrap: wrap; }
+#C .pick button { flex: 1; border: 0; border-right: 1px solid var(--line); background: none; color: var(--ink); padding: 12px 8px; font: 600 14px system-ui; cursor: pointer; }
+#C .pick button:last-child { border-right: 0; }
+#C .pick button.cur { background: var(--acc); color: var(--bg); }
+#C .how { margin-top: 14px; }
+#C .how p { margin: 0 0 8px; color: var(--mute); font-size: 15px; }
+#C pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font: 14px/1.5 ui-monospace, monospace; margin: 0; position: relative; }
+#C pre button { position: absolute; top: 8px; right: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--mute); border-radius: 6px; font: 12px system-ui; padding: 4px 8px; cursor: pointer; }
+#C .file { display: inline-block; margin-top: 12px; color: var(--acc); font-weight: 600; }
+#C .watch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+#C .watch button { border: 0; padding: 0; background: none; cursor: pointer; text-align: left; color: var(--ink); font: 600 14px system-ui; }
+#C .watch img { border-radius: 8px; margin-bottom: 6px; aspect-ratio: 16/9; object-fit: cover; }
+#C .player { margin-top: 14px; border-radius: 10px; overflow: hidden; }
+#C dl { margin: 0; }
+#C dt { font-weight: 700; margin-top: 14px; }
+#C dd { margin: 2px 0 0; color: var(--mute); }
+#C details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+#C summary { cursor: pointer; font-weight: 600; }
+#C details p { color: var(--mute); margin: 8px 0 0; }
+#C footer { max-width: 760px; margin: 0 auto; padding: 20px 24px 60px; color: var(--mute); font-size: 14px; }
+
+/* ───────────── prototype switcher (not part of any design) ───────────── */
+#proto-bar { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; align-items: center; gap: 4px;
+  background: #ffde2e; color: #000; border-radius: 999px; padding: 5px; box-shadow: 0 6px 24px #0008; font: 700 14px/1 ui-monospace, monospace; }
+#proto-bar button { border: 0; background: #000; color: #ffde2e; width: 34px; height: 34px; border-radius: 50%; font: 700 16px monospace; cursor: pointer; }
+#proto-bar span { padding: 0 14px; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- ═════════════ A: CINEMA ═════════════ -->
+<div class="variant" id="A" data-name="Cinema">
+  <div class="nav"><img src="../assets/img/pic-logo-dark-mode.png" alt="PIC"><a class="dl" href="#A-dl">Download</a></div>
+  <section class="hero">
+    <video src="../assets/video/hero-loop.mp4" poster="../assets/video/hero-loop.jpg" autoplay muted loop playsinline></video>
+    <div class="drift" aria-hidden="true">PIC · PHOTOS · THEMES · EDITING · PIC · PHOTOS · THEMES · EDITING ·</div>
+    <div class="in">
+      <div class="kicker">Free photo manager for Linux</div>
+      <h1>Rediscover your <span class="hl">photography.</span></h1>
+      <p class="sub">The classic photo-library experience, reimagined for Linux. Browse photos where they already live, edit without touching the originals.</p>
+      <div class="cta">
+        <a class="dl" data-dl="appimage" href="#">⬇ Download for Linux</a>
+        <a class="dl ghost" href="#A-watch">▶ Watch the tour</a>
+      </div>
+      <div class="chips">FREE · OPEN SOURCE · NO CLOUD · NO SUBSCRIPTION</div>
+    </div>
+  </section>
+
+  <div class="strip">
+    <div><b>Browse</b><span>Grid, Photo Wall, Masonry, Honeycomb, Focus mode</span></div>
+    <div><b>Organise</b><span>Albums, Smart Albums, ratings, tags, filters</span></div>
+    <div><b>Edit</b><span>Light, colour, filters, crop, text and drawings</span></div>
+    <div><b>RAW</b><span>Scene2 RAW development</span></div>
+    <div><b>Create</b><span>Collages, screensavers, print, export</span></div>
+  </div>
+
+  <section class="scene" id="A-watch">
+    <div class="txt">
+      <div class="kicker">Immersive mode</div>
+      <h2>Nothing but your <span class="hl">photos.</span></h2>
+      <p>Press <b>I</b> and the toolbars, sidebar and info bar get out of the way. Rest the pointer on an edge and they slide back.</p>
+      <span class="chip">Zoom · Hover reveal · Compact sidebar</span>
+    </div>
+    <div class="win"><video src="../assets/video/immersive.mp4" poster="../assets/video/immersive.jpg" autoplay muted loop playsinline></video></div>
+  </section>
+
+  <section class="scene flip">
+    <div class="txt">
+      <div class="kicker">33 themes</div>
+      <h2>Make it <span class="hl">yours.</span></h2>
+      <p>Darkroom, Gallery White, Nord, Tron, Christmas Frost… switch live, without restarting. Or write your own theme folder.</p>
+      <span class="chip">Live switching · Custom themes</span>
+    </div>
+    <div class="win"><video src="../assets/video/themes.mp4" poster="../assets/video/themes.jpg" autoplay muted loop playsinline></video></div>
+  </section>
+
+  <section class="scene">
+    <div class="txt">
+      <div class="kicker">Library Home</div>
+      <h2>A home for your <span class="hl">library.</span></h2>
+      <p>A cinematic start page with your best photo as the hero and shortcuts into everything you own.</p>
+      <span class="chip">New in v1.0.7</span>
+    </div>
+    <div class="win"><img src="../assets/img/library-home-hero.jpg" alt="PIC Library Home"></div>
+  </section>
+
+  <section class="outro" id="A-dl">
+    <img src="../assets/img/pic-logo-dark-mode.png" alt="PIC">
+    <h2>Rediscover your <span class="hl">photography.</span></h2>
+    <p class="chips" style="margin:18px 0 30px">FREE · OPEN SOURCE · MADE FOR LINUX</p>
+    <div class="cta">
+      <a class="dl" data-dl="appimage" href="#">AppImage</a>
+      <a class="dl ghost" data-dl="flatpak" href="#">Flatpak</a>
+      <a class="dl ghost" data-dl="deb" href="#">.deb</a>
+      <a class="dl ghost" data-dl="rpm" href="#">.rpm</a>
+      <a class="dl ghost" data-dl="arch" href="#">Arch</a>
+    </div>
+  </section>
+  <footer><span data-ver></span> · MIT licence · <a href="https://github.com/froggy744/PIC">github.com/froggy744/PIC</a> · Not affiliated with Google or Apple.</footer>
+</div>
+
+<!-- ═════════════ B: PLAYGROUND ═════════════ -->
+<div class="variant" id="B" data-name="Playground">
+  <header>
+    <img src="../assets/img/pic-logo-light-mode.png" alt="PIC">
+    <nav><a href="#B-features">Features</a><a href="#B-videos">Videos</a><a href="https://github.com/froggy744/PIC/tree/main/docs">Docs</a><a href="https://github.com/froggy744/PIC">GitHub</a></nav>
+  </header>
+  <section class="hero">
+    <div>
+      <h1>Your photos.<br>Your folders.<br><em>Your look.</em></h1>
+      <p class="lead">PIC is a free, open-source photo manager and editor for Linux. It browses photos where they already live and never changes an original.</p>
+      <a class="dl" data-dl="appimage" href="#">⬇ Download AppImage</a>
+      <a class="dl alt" href="#B-other">Other formats</a>
+      <div class="meta"><span data-ver></span> · x86_64 · Flatpak, .deb, .rpm, Arch also available</div>
+    </div>
+    <div class="stage"><div class="frame"><img id="B-shot" alt="PIC with the selected theme"></div></div>
+  </section>
+  <div class="themebar">
+    <h3>Try a theme: <b id="B-name"></b> · <span id="B-count"></span> themes built in</h3>
+    <div class="swatches" id="B-swatches"></div>
+  </div>
+
+  <section class="tabs" id="B-features">
+    <h2>Everything a photo library needs.</h2>
+    <div class="tablist" id="B-tabs"></div>
+    <div class="panel"><div><h3 id="B-ptitle"></h3><ul id="B-plist"></ul></div><div class="frame"><img id="B-pimg" alt=""></div></div>
+  </section>
+
+  <section class="videos" id="B-videos">
+    <h2>See it move.</h2>
+    <div>
+      <div><video src="../assets/video/walkthrough.mp4" poster="../assets/video/walkthrough.jpg" controls muted playsinline preload="none"></video><p>30-second tour</p></div>
+      <div><video src="../assets/video/immersive.mp4" poster="../assets/video/immersive.jpg" controls muted playsinline preload="none"></video><p>Immersive mode</p></div>
+      <div><video src="../assets/video/themes.mp4" poster="../assets/video/themes.jpg" controls muted playsinline preload="none"></video><p>Themes</p></div>
+    </div>
+  </section>
+  <footer id="B-other">
+    <p><a class="dl alt" data-dl="flatpak" href="#">Flatpak</a> <a class="dl alt" data-dl="deb" href="#">.deb</a> <a class="dl alt" data-dl="rpm" href="#">.rpm</a> <a class="dl alt" data-dl="arch" href="#">Arch</a></p>
+    MIT licence · Local-first, no cloud account · Inspired by Picasa and iPhoto, not affiliated with Google or Apple.
+  </footer>
+</div>
+
+<!-- ═════════════ C: DOWNLOAD ═════════════ -->
+<div class="variant" id="C" data-name="Download first">
+  <main>
+    <img class="logo light" src="../assets/img/pic-logo-light-mode.png" alt="PIC">
+    <img class="logo dark" src="../assets/img/pic-logo-dark-mode.png" alt="PIC">
+    <h1>A free photo manager and editor for Linux.</h1>
+    <p class="tag">Browse and organise photos where they already live. Edit without touching the originals. No cloud account, no subscription.</p>
+    <div class="facts"><span data-ver></span><span>MIT licence</span><span>Rust · GTK4 · libadwaita</span><span>x86_64</span></div>
+
+    <h2>Download</h2>
+    <div class="pick" id="C-pick"></div>
+    <div class="how" id="C-how"></div>
+
+    <h2>Watch</h2>
+    <div class="watch">
+      <button data-v="walkthrough"><img src="../assets/video/walkthrough.jpg" alt="">30-second tour</button>
+      <button data-v="immersive"><img src="../assets/video/immersive.jpg" alt="">Immersive mode</button>
+      <button data-v="themes"><img src="../assets/video/themes.jpg" alt="">33 themes</button>
+    </div>
+    <div class="player" id="C-player"></div>
+
+    <h2>What it does</h2>
+    <dl>
+      <dt>Browse</dt><dd>Grid, Photo Wall, Masonry and Honeycomb layouts, Focus mode for culling, a fullscreen viewer.</dd>
+      <dt>Organise</dt><dd>Albums, rule-based Smart Albums, favourites, ratings, tags, metadata filters, multiple libraries.</dd>
+      <dt>Edit</dt><dd>Exposure and colour, filters, crop and straighten, drawings, text and overlays. Non-destructive; export makes a new file.</dd>
+      <dt>RAW</dt><dd>Scene2 RAW development.</dd>
+      <dt>Create</dt><dd>Grid, Mosaic and Smart AI collages, screensavers, printing.</dd>
+      <dt>Import</dt><dd>Folders, cameras, SD cards, SMB and NFS network shares.</dd>
+    </dl>
+
+    <h2>Questions</h2>
+    <details><summary>Is it really free?</summary><p>Yes. PIC is open source under the MIT licence. No account, no subscription, no ads.</p></details>
+    <details><summary>Does it upload my photos anywhere?</summary><p>No. PIC is local-first. Your originals stay in their folders and are never modified.</p></details>
+    <details><summary>Which format should I pick?</summary><p>The AppImage runs on almost any distribution without installing. Use the .deb, .rpm or Arch package if you prefer your package manager.</p></details>
+    <details><summary>Windows or macOS?</summary><p>PIC is made for Linux. Windows builds are experimental and not a supported download.</p></details>
+    <details><summary>Is it a backup tool?</summary><p>No. Keep separate backups of your original photos.</p></details>
+  </main>
+  <footer><a href="https://github.com/froggy744/PIC">Source on GitHub</a> · <a href="https://github.com/froggy744/PIC/tree/main/docs">Documentation</a> · <a href="https://github.com/froggy744/PIC/issues">Report a bug</a></footer>
+</div>
+
+<div id="proto-bar"><button id="proto-prev" aria-label="Previous variant">←</button><span id="proto-label"></span><button id="proto-next" aria-label="Next variant">→</button></div>
+
+<script>
+// ── release config (one place to bump per release) ──
+const REL = { tag: "v1.0.7", files: {
+  appimage: { label: "AppImage", file: "PIC-1.0.7-93a4e596ed-x86_64.AppImage", how: "Any distribution. Make it executable and run it.",
+              cmd: f => `chmod +x ${f}\n./${f}` },
+  flatpak:  { label: "Flatpak", file: "PIC-1.0.7-93a4e596ed-x86_64.flatpak", how: "Any distribution with Flatpak.",
+              cmd: f => `flatpak install --user ./${f}` },
+  deb:      { label: "Ubuntu / Debian", file: "pic-rs_1.0.7-1_amd64.deb", how: "Ubuntu, Debian, Mint, Pop!_OS.",
+              cmd: f => `sudo apt install ./${f}` },
+  rpm:      { label: "Fedora", file: "pic-rs-1.0.7-1.x86_64.rpm", how: "Fedora and other RPM distributions.",
+              cmd: f => `sudo dnf install ./${f}` },
+  arch:     { label: "Arch", file: "pic-rs-1.0.7-1-x86_64.pkg.tar.zst", how: "Arch, Manjaro, EndeavourOS.",
+              cmd: f => `sudo pacman -U ./${f}` },
+}};
+const url = k => `https://github.com/froggy744/PIC/releases/download/${REL.tag}/${REL.files[k].file}`;
+document.querySelectorAll("[data-dl]").forEach(a => a.href = url(a.dataset.dl));
+document.querySelectorAll("[data-ver]").forEach(s => s.textContent = "Version " + REL.tag.slice(1));
+
+// ── B: theme playground + feature tabs ──
+const THEMES = ["darkroom","gallery-white","PIC-Default","PIC-Dark","nord","tron","Terminal","aurora","christmas-frost","christmas-cranberry","christmas-evergreen","whitesur-duo","glass","velvet-dusk","latte","frappe","Picasa-3","snowleopard","scrapbook","retro","neomorphism","Monochrome-Studio","iDark","aqua","teal","purple","grey","lars","GbandV2","apperture","archive_ledger","standard","windows_old"];
+const pretty = t => t.replace(/[-_]/g, " ").replace(/\b\w/g, c => c.toUpperCase()).replace("Pic ", "PIC ");
+const sw = document.getElementById("B-swatches"), shot = document.getElementById("B-shot");
+let bTimer, bIdx = 0;
+function showTheme(i, user) {
+  bIdx = i; shot.style.opacity = .2;
+  setTimeout(() => { shot.src = `../assets/shots/${THEMES[i]}_home.jpg`; shot.onload = () => shot.style.opacity = 1; }, 150);
+  document.getElementById("B-name").textContent = pretty(THEMES[i]);
+  sw.querySelectorAll("button").forEach((b, j) => b.classList.toggle("cur", i === j));
+  if (user) clearInterval(bTimer);
+}
+THEMES.forEach((t, i) => { const b = document.createElement("button");
+  b.innerHTML = `<img loading="lazy" src="../assets/shots/${t}_home.jpg" alt="">${pretty(t)}`; b.onclick = () => showTheme(i, true); sw.append(b); });
+document.getElementById("B-count").textContent = THEMES.length;
+showTheme(0); bTimer = setInterval(() => showTheme((bIdx + 1) % THEMES.length), 2600);
+
+const TABS = [
+  ["Browse", "../assets/shots/darkroom_all.jpg", ["Grid, Photo Wall, Masonry and Honeycomb layouts", "Focus mode for culling", "Fullscreen viewer with zoom", "Immersive mode hides everything but the photos"]],
+  ["Organise", "../assets/img/smart-album-time-blocks.jpg", ["Albums and rule-based Smart Albums", "Favourites, star ratings, tags", "Metadata filters and search", "Multiple libraries, one-click switching"]],
+  ["Edit", "../assets/img/pic-hero.jpg", ["Exposure and colour, filters", "Crop and straighten", "Drawings, text and overlays", "Non-destructive: originals are never changed"]],
+  ["Create", "../assets/img/collage-border-gap.jpg", ["Grid, Mosaic and Smart AI collages", "Print 2.0", "Screensavers, including Matrix Ken Burns", "Export with correct colour"]],
+  ["Library Home", "../assets/img/library-home-hero.jpg", ["A cinematic start page", "Your best photo as the hero", "Shortcuts into your whole library"]],
+];
+const tl = document.getElementById("B-tabs");
+function showTab(i) {
+  const [t, img, items] = TABS[i];
+  document.getElementById("B-ptitle").textContent = t;
+  document.getElementById("B-plist").innerHTML = items.map(x => `<li>${x}</li>`).join("");
+  document.getElementById("B-pimg").src = img;
+  tl.querySelectorAll("button").forEach((b, j) => b.classList.toggle("cur", i === j));
+}
+TABS.forEach((t, i) => { const b = document.createElement("button"); b.textContent = t[0]; b.onclick = () => showTab(i); tl.append(b); });
+showTab(0);
+
+// ── C: distro picker + click-to-play ──
+const pick = document.getElementById("C-pick"), how = document.getElementById("C-how");
+function showPick(k) {
+  const r = REL.files[k];
+  how.innerHTML = `<p>${r.how}</p><pre><button>Copy</button>${r.cmd(r.file)}</pre><a class="file" href="${url(k)}">⬇ ${r.file}</a>`;
+  how.querySelector("pre button").onclick = e => { navigator.clipboard.writeText(r.cmd(r.file)); e.target.textContent = "Copied"; };
+  pick.querySelectorAll("button").forEach(b => b.classList.toggle("cur", b.dataset.k === k));
+}
+Object.entries(REL.files).forEach(([k, r]) => { const b = document.createElement("button"); b.dataset.k = k; b.textContent = r.label; b.onclick = () => showPick(k); pick.append(b); });
+const ua = navigator.userAgent.toLowerCase();
+showPick(ua.includes("ubuntu") || ua.includes("debian") ? "deb" : ua.includes("fedora") ? "rpm" : "appimage");
+document.querySelectorAll("#C .watch button").forEach(b => b.onclick = () => {
+  document.getElementById("C-player").innerHTML = `<video src="../assets/video/${b.dataset.v}.mp4" controls autoplay playsinline></video>`; });
+
+// ── prototype switcher ──
+const KEYS = ["A", "B", "C"];
+function setVariant(k, push) {
+  KEYS.forEach(x => document.getElementById(x).classList.toggle("on", x === k));
+  document.getElementById("proto-label").textContent = `${k} (${document.getElementById(k).dataset.name})`;
+  if (push) { const u = new URL(location); u.searchParams.set("variant", k); history.replaceState(null, "", u); }
+  scrollTo(0, 0);
+}
+const cur = () => KEYS.indexOf(new URL(location).searchParams.get("variant")) >= 0 ? new URL(location).searchParams.get("variant") : "A";
+const step = d => setVariant(KEYS[(KEYS.indexOf(cur()) + d + KEYS.length) % KEYS.length], true);
+document.getElementById("proto-prev").onclick = () => step(-1);
+document.getElementById("proto-next").onclick = () => step(1);
+addEventListener("keydown", e => { if (e.target.closest("input,textarea,[contenteditable]")) return;
+  if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+setVariant(cur(), false);
+</script>
+</body>
+</html>
