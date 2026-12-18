@@ -58,6 +58,8 @@ h2.big { font-size: 40px; letter-spacing: -.03em; margin: 0 0 24px; line-height:
 .panel h3 { font-size: 24px; margin: 0 0 10px; }
 .panel ul { padding-left: 1.1em; color: #4a5468; margin: 0; }
 .panel li { margin-bottom: 6px; }
+.panel .frame { aspect-ratio: 16 / 10; background: #12151c; }
+.panel .frame img { width: 100%; height: 100%; object-fit: contain; }
 
 .videos { background: #141821; color: #fff; padding-block: 80px; }
 .videos .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
@@ -209,8 +211,11 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
 const TABS = [
   ["Browse", "assets/shots/darkroom_all.jpg", ["Grid, Photo Wall, Masonry and Honeycomb layouts", "Focus mode for culling", "Fullscreen viewer with zoom", "Immersive mode hides everything but the photos"]],
   ["Organise", "assets/img/smart-album-time-blocks.jpg", ["Albums and rule-based Smart Albums", "Favourites, star ratings and tags", "Metadata filters and search", "Multiple libraries with one-click switching"]],
-  ["Edit", "assets/img/pic-hero.jpg", ["Exposure and colour adjustments, filters", "Crop and straighten", "Drawings, text and overlays", "Non-destructive: originals are never changed", "Scene2 RAW development"]],
-  ["Create", "assets/img/collage-border-gap.jpg", ["Grid, Mosaic and Smart AI collages", "Printing and export", "Screensavers, including Matrix Ken Burns"]],
+  ["Edit", "assets/img/edit-mode.jpg", ["Light: exposure, contrast, highlights, shadows, whites, blacks and fill light", "Colour: saturation, vibrance, warmth and tint", "Detail: sharpen, clarity, smooth and grain", "Filters, crop and straighten, overlays and text", "Scene2 RAW development", "Non-destructive: originals are never changed"]],
+  ["Draw", "assets/img/draw.jpg", ["Pen, lines and arrows with optional heads", "Rectangles, ellipses, triangles and hexagons", "Any colour, thickness, rounded corners and opacity", "Every drawing stays editable in its own list"]],
+  ["Create", "assets/img/collage-border-gap.jpg", ["Grid, Mosaic and Smart AI collages", "Borders with a gap between photos", "Export as a new file, the originals stay untouched"]],
+  ["Print", "assets/img/print.jpg", ["Single, Side by Side, Three in a Row or a 2 × 2 grid", "Portrait or landscape, any paper size, borderless", "Shrink to fit or crop to fill", "Live page preview"]],
+  ["Screensaver", "assets/img/screensaver.jpg", ["Styles from Mosaic and Ken Burns to Cover Flow, Floating Prints and Matrix Rain", "Show all photos, your favourites or any album", "Flip, fade or cut transitions", "Clock, captions and shuffle"]],
   ["Library Home", "assets/img/library-home-hero.jpg", ["A cinematic start page", "Your best photo as the hero", "Shortcuts into your whole library"]],
 ];
 const tabs = document.getElementById("tabs");
