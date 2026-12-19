@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PIC — Rediscover your photography.</title>
-<meta name="description" content="PIC is a free, open-source photo manager and editor for Linux. Browse photos where they already live, edit without touching the originals. No cloud account, no subscription.">
+<meta name="description" content="A fast, beautiful way to browse, organise and rediscover your photos. PIC is a free, open-source photo manager and editor for Linux. No cloud account, no subscription.">
 <meta property="og:title" content="PIC — Rediscover your photography.">
-<meta property="og:description" content="A free, open-source photo manager and editor for Linux.">
+<meta property="og:description" content="A fast, beautiful way to browse, organise and rediscover your photos. Free and open-source, for Linux.">
 <meta property="og:image" content="https://froggy744.github.io/PIC/assets/img/pic-hero.jpg">
 <meta property="og:url" content="https://froggy744.github.io/PIC/">
 <link rel="canonical" href="https://froggy744.github.io/PIC/">
@@ -35,6 +35,7 @@ header nav a:hover { color: #141821; }
 h1 { font-size: clamp(40px, 5vw, 64px); line-height: 1.05; letter-spacing: -.035em; margin: 0 0 18px; font-weight: 800; }
 h1 em { font-style: normal; background: linear-gradient(90deg, #2f6bff, #9b5cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lead { font-size: 19px; color: #4a5468; margin: 0 0 28px; }
+.tagline { font-size: 22px; line-height: 1.4; font-weight: 700; margin: 0 0 14px; }
 .meta { margin-top: 18px; font-size: 14px; color: #7a8396; }
 .frame { border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 30px 80px #1a2a5530, 0 0 0 1px #0000000f; }
 .hero .frame { aspect-ratio: 1920 / 1076; }
@@ -48,6 +49,11 @@ h1 em { font-style: normal; background: linear-gradient(90deg, #2f6bff, #9b5cff)
 .swatches img { width: 108px; height: 61px; object-fit: cover; border-radius: 8px; outline: 2px solid transparent; outline-offset: 2px; margin-bottom: 5px; }
 .swatches button[aria-pressed="true"] img { outline-color: #2f6bff; }
 .swatches button:focus-visible img { outline-color: #9b5cff; }
+
+.story { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 44px; margin-top: 64px; }
+.story p { margin: 0; color: #4a5468; }
+.story .motto { grid-column: 1 / -1; margin-top: 22px; font-size: 30px; line-height: 1.25; font-weight: 800; letter-spacing: -.02em; color: #141821; text-align: center; }
+.story .built { grid-column: 1 / -1; font-size: 15px; color: #7a8396; text-align: center; }
 
 section.features { margin-block: 80px; }
 h2.big { font-size: 40px; letter-spacing: -.03em; margin: 0 0 24px; line-height: 1.15; }
@@ -92,7 +98,7 @@ footer { text-align: center; padding: 0 28px 50px; color: #7a8396; font-size: 14
 footer a { color: #4a5468; }
 
 @media (max-width: 860px) {
-  .hero, .panel, .videos .grid { grid-template-columns: 1fr; }
+  .hero, .panel, .story, .videos .grid { grid-template-columns: 1fr; }
   header nav { display: none; }
 }
 </style>
@@ -107,8 +113,9 @@ footer a { color: #4a5468; }
 
   <section class="hero">
     <div>
-      <h1>Rediscover your <em>photography.</em></h1>
-      <p class="lead">PIC is a free, open-source photo manager and editor for Linux. It browses photos where they already live and never changes an original.</p>
+      <h1>PIC — Rediscover your <em>photography.</em></h1>
+      <p class="tagline">A fast, beautiful way to browse, organise and rediscover your photos.</p>
+      <p class="lead">PIC is a free, open-source photo manager and editor for Linux, built for photographers who want an easier way to manage their growing photo collections.</p>
       <a class="dl" data-dl="appimage" href="https://github.com/froggy744/PIC/releases/latest">⬇ Download AppImage</a>
       <a class="dl alt" href="#download">Other formats</a>
       <div class="meta"><span data-ver></span> · x86_64 · Flatpak, .deb, .rpm and Arch also available</div>
@@ -120,6 +127,14 @@ footer a { color: #4a5468; }
     <h2>Try a theme: <b id="theme-name">Darkroom</b> · <span id="theme-count"></span> themes built in</h2>
     <div class="swatches" id="swatches" role="group" aria-label="Themes"></div>
   </div>
+
+  <section class="story">
+    <p>Whether you're a sports photographer working through thousands of event images or simply organising years of personal photographs, PIC makes it easy to browse libraries, search for specific images, explore metadata and find the shots you're looking for.</p>
+    <p>Go beyond browsing with practical creative tools. Add overlays, banners and text, create collages, make quick adjustments and export image metadata for your workflow. PIC also supports RAW photographs and non-destructive editing, while leaving advanced image development to the specialist applications photographers already use.</p>
+    <p>Your photos stay where they belong — in your original folders, on your own storage. PIC never changes your original photographs, requires no cloud account and has no subscription.</p>
+    <p class="motto">Your photos. Your libraries. Your workflow.</p>
+    <p class="built">Built with Rust, GTK4 and libadwaita. Free and open-source.</p>
+  </section>
 
   <section class="features" id="features">
     <h2 class="big">Everything a photo library needs.</h2>
